@@ -231,6 +231,14 @@ type productIn struct {
 	Category  string `json:"category"`
 	Note      string `json:"note"`
 	Available bool   `json:"available"`
+	// Accepted and ignored. /api/state returns each product as a productView
+	// carrying these two computed display fields; the catalog's one-tap
+	// availability toggle echoes a whole product object back here. Decoding is
+	// strict (DisallowUnknownFields) to catch a real typo or an injected field,
+	// so the tool must accept its own output back — Price above is the only
+	// source of truth for the amount.
+	PriceDisplay string `json:"priceDisplay"`
+	PricePlain   string `json:"pricePlain"`
 }
 
 func (s *Server) handlePutProduct(w http.ResponseWriter, r *http.Request) {

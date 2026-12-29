@@ -114,6 +114,46 @@ func TestServer_FullFlow(t *testing.T) {
 	}
 }
 
+// The catalog's "Mark sold out" / "Put on sale" toggle echoes a product object
+// straight from /api/state (which carries the computed priceDisplay and
+// pricePlain fields) back to PUT /api/product. The server must accept its own
+// output and flip availability, not reject the toggle so a sold-out item stays
+// orderable on the storefront.
+func TestServer_ToggleAvailabilityFromStateEcho(t *testing.T) {
+	srv := newTestServer(t)
+	defer srv.Close()
+
+	do(t, srv, "PUT", "/api/shop", map[string]any{"currencyCode": "INR", "offersPickup": true})
+	if code, _ := do(t, srv, "PUT", "/api/product", map[string]any{
+		"name": "Loose rice", "unit": "per kg", "price": "62.50", "available": true,
+	}); code != 200 {
+		t.Fatalf("put product: %d", code)
+	}
+
+	_, st := do(t, srv, "GET", "/api/state", nil)
+	view := st["products"].([]any)[0].(map[string]any)
+	if view["pricePlain"] != "62.50" {
+		t.Fatalf("state view missing pricePlain echo: %v", view)
+	}
+
+	// echo the whole productView back verbatim, flipping availability, exactly
+	// as the catalog toggle does (price overwritten with the plain string)
+	view["available"] = false
+	view["price"] = view["pricePlain"]
+	if code, _ := do(t, srv, "PUT", "/api/product", view); code != 200 {
+		t.Fatalf("toggle (state echo) should succeed, got %d", code)
+	}
+
+	_, st2 := do(t, srv, "GET", "/api/state", nil)
+	got := st2["products"].([]any)[0].(map[string]any)
+	if got["available"] != false {
+		t.Fatalf("availability did not flip: %v", got["available"])
+	}
+	if got["priceDisplay"] != "₹62.50" {
+		t.Fatalf("price must be unchanged by a toggle, got %v", got["priceDisplay"])
+	}
+}
+
 func TestServer_RejectsBadPriceAndCurrency(t *testing.T) {
 	srv := newTestServer(t)
 	defer srv.Close()
