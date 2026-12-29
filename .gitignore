@@ -1,0 +1,18 @@
+# the built binary
+/tindahan-storefront
+/tindahan-storefront.exe
+
+# the catalog — the owner's shop data, never commit it
+*-data.json
+*-data.json.tmp-*
+catalog.csv
+
+# work and runtime
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

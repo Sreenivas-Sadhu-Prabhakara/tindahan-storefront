@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Tindahan Storefront · Open MSME</title>
+<meta name="description" content="A free, single-binary storefront for a neighbourhood shop: list what you sell with prices and units, and a customer builds a basket that comes back as a structured, priced WhatsApp pick-list they send with one tap. No WhatsApp Business API, no server, no stored orders — money in exact paise and centavos.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Tindahan Storefront <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Neighbourhood shops · India and the Philippines</p>
+    <h1>A storefront that turns a WhatsApp order into a priced pick-list</h1>
+    <p class="lede">Every shop "sells on WhatsApp", but orders arrive as a loose chat — "2 kg rice, some eggs, that oil" — slow to fulfil and easy to get wrong. This gives the shop a one-page storefront. The customer browses, builds a basket, and taps a link that opens WhatsApp with the whole order already written out: each line priced, the delivery fee if any, and the total. They press send themselves.</p>
+    <div class="who">
+      <span class="pill">Sari-sari stores, kirana shops, bakeries, carinderias</span>
+      <span class="pill reg">WhatsApp click-to-chat (wa.me)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>The owner keeps a <strong>catalog</strong> — the things they sell, each with a price and the unit they sell it by ("each", "per kg", "per 500g pack") — and a few <strong>shop settings</strong>: the shop name, the WhatsApp number orders should go to, and whether the shop does pickup, delivery, or both.</p>
+    <p>A customer opens the storefront, taps items into a basket, chooses pickup or delivery, and types their name. The tool prices the basket against the shop's <em>current</em> list and shows the pick-list: every line, the items subtotal, the delivery fee, and the total. Then it builds one WhatsApp message with all of that in it and gives the customer a link. The customer taps the link, WhatsApp opens with the message ready, and they press send.</p>
+
+    <h2>What it deliberately does not do</h2>
+    <p>This tool <strong>prepares</strong> an order; it never sends one. There is no WhatsApp Business API, no auto-messaging, no bot. The customer sends the message from their own WhatsApp, and the storefront says so plainly — nothing ever shows as "sent" or "placed" that was not sent by the person themselves.</p>
+    <p>It also does not receive or store orders. The order goes to the shop's WhatsApp, not back to this program. The only thing this tool keeps is the catalog, in one JSON file on the owner's machine. It takes no payment, and it works out no tax: a price here is the final price the owner set, the one on the shelf.</p>
+
+    <h2>Who it's for</h2>
+    <p>Small neighbourhood shops in <strong>India</strong> and the <strong>Philippines</strong> taking orders from local customers for pickup or home delivery — sari-sari stores, kirana shops, bakeries, carinderias, small groceries. The shops where the person taking the order is also the person behind the counter, and a clear, priced list beats a scroll of chat.</p>
+
+    <h2>The regulatory context</h2>
+    <p>This tool implements no statutory calculation, so there is no rate or form number in it to go out of date. Two things are worth naming, with where they come from:</p>
+    <ul>
+      <li><strong>WhatsApp click-to-chat.</strong> The <code>wa.me</code> link this tool builds is WhatsApp's own <em>click-to-chat</em> feature: a link that opens a chat to a number with a pre-filled, URL-encoded message the person can then send. It needs no WhatsApp Business Solution Provider (BSP) and sends nothing on its own. (<a href="https://faq.whatsapp.com/5913398998672934/">WhatsApp FAQ: Using click to chat</a>, read 29 December 2026.)</li>
+      <li><strong>Food handling, if you deliver food.</strong> Selling and delivering food is subject to food-safety and licensing rules — <strong>FSSAI</strong> registration or licence under the Food Safety and Standards Act, 2006 in India, and <strong>FDA</strong> / local-government-unit sanitary rules in the Philippines. This tool takes orders; it does not make a shop compliant and asserts nothing about any shop's status.</li>
+    </ul>
+
+    <h2>How the money is handled</h2>
+    <p>Every amount is held as a whole number of the smallest unit of the currency — paise for the rupee, centavos for the peso — and never as a binary floating-point number, so a basket of a dozen lines adds up to the paisa and never drifts. A line for a loose good is quantity times unit price, rounded <strong>half-up</strong> to the nearest coin, and the line is marked with an asterisk whenever rounding changed it, so the figure is never silently off. The rounding rule and the parsing of a typed price — which accepts <code>1,00,000</code> and <code>100,000</code> but refuses a decimal comma like <code>1,50</code> — are covered by the tool's tests.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0"># build it once, then run the binary anywhere
+go build -o tindahan-storefront .
+./tindahan-storefront
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./tindahan-storefront -addr 127.0.0.1:20444 -data ~/shop.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>. Set the shop name and WhatsApp number under <strong>Shop settings</strong>, add a few things under <strong>Catalog</strong>, and the <strong>Storefront</strong> tab shows what a customer sees.</p>
+
+    <h2>Sharing the storefront</h2>
+    <p>Because the tool runs on your own machine and makes no outbound connection, the address works on that machine by default. To let customers reach it you host it somewhere they can open — a computer that stays on, or any web host — and share that address, for example on your WhatsApp status. The tool does not publish it for you, and it cannot sync two machines on its own. One caution: anyone who can open the page can also open the catalog and settings, so a public storefront belongs behind a host that only serves the page to visitors.</p>
+
+    <h2>A worked example</h2>
+    <p class="note">These numbers are made up, to show the shape of a pick-list. Your own catalog starts empty.</p>
+    <p>A shop in the rupee sells Basmati rice at ₹120.00 per kg, eggs at ₹85.50 per tray and cooking oil at ₹145.00 per litre, with a ₹30.00 delivery fee and a ₹250.00 minimum. A customer asks for 2.5 kg of rice, one tray of eggs and 2 litres of oil, for delivery:</p>
+    <pre tabindex="0">New order for Kumar Stores
+(prepared 2026-12-29 14:30 — please confirm)
+
+1. Basmati Rice per kg x 2.5 = ₹300.00
+2. Eggs per tray x 1 = ₹85.50
+3. Cooking Oil per litre x 2 = ₹290.00
+
+Items: ₹675.50
+Delivery: ₹30.00
+Total: ₹705.50  (INR)
+
+Fulfilment: home delivery
+Address: 12 MG Road, Jayanagar
+Name: Asha Rao</pre>
+    <p>The items come to ₹675.50, which clears the ₹250.00 minimum, and the delivery fee brings the total to ₹705.50. That whole message is what the <code>wa.me</code> link carries; the customer taps it, WhatsApp opens with the text ready, and they send it. Had the basket been below ₹250.00, the tool would have said how much more to add and left the send button off.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds the catalog and the shop settings — including the shop's WhatsApp number — and nothing about any customer or any order. It is written with owner-only permissions, and written atomically (to a temporary file, then renamed into place) so an interrupted write cannot corrupt what you already had. Back it up by copying that one file, or download the catalog as a CSV.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no telemetry, no update check, no third-party script or font. The only external address it ever produces is the <code>wa.me</code> link, and that is a link a customer taps in their own browser; the program itself never contacts WhatsApp or anyone else.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>A priced pick-list</h3>
+        <p>Every line, the items subtotal, the delivery fee and the total, in exact paise or centavos, built as one WhatsApp message the customer sends with a tap.</p>
+      </div>
+      <div class="feat">
+        <h3>Priced against the current list</h3>
+        <p>A basket is always re-priced against the shop's current catalog, so a customer is never quoted a price the shop has moved on from, and an item that has sold out or gone is flagged, not silently dropped.</p>
+      </div>
+      <div class="feat">
+        <h3>Nothing shows as sent</h3>
+        <p>The tool prepares the order and opens WhatsApp; the customer presses send themselves. No message, no order status is ever shown as sent or placed that the person did not send.</p>
+      </div>
+      <div class="feat">
+        <h3>Pickup or delivery</h3>
+        <p>Offer either or both, with a delivery fee and a smallest-order amount. Delivery asks for an address; a basket below the minimum says how much more to add.</p>
+      </div>
+      <div class="feat">
+        <h3>Sold by weight or by the piece</h3>
+        <p>Quantities down to thousandths of a unit, so loose goods by the kilo are priced exactly, with half-up rounding marked on any line it touches.</p>
+      </div>
+      <div class="feat">
+        <h3>Look-alike warning</h3>
+        <p>Two items whose names read the same to a customer — "Rice" and "rice" — are flagged for the owner, so a shopper is never shown the same thing twice.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <p>This is an order-taking aid, not a shop management system. It takes no payment, confirms no stock, and sends nothing on your behalf — the customer sends the order and you reply to confirm it. Every price is the one you set. If you deliver food, meeting the food-safety and licensing rules that apply to you is your responsibility; this tool does not make you compliant.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

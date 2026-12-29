@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Tindahan Storefront · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Tindahan Storefront <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your catalog is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Neighbourhood shops · India and the Philippines</p>
+    <h1>A storefront that turns a WhatsApp order into a priced pick-list</h1>
+    <p class="lede">List what you sell, with prices and units. A customer browses the storefront, builds a basket, and taps a link that opens WhatsApp with the whole order written out — every line priced, the delivery fee if any, and the total. They press send in their own WhatsApp. This tool sends nothing and keeps no orders; it only turns a basket into a clean message.</p>
+    <div class="who">
+      <span class="pill">Sari-sari stores, kirana shops, bakeries, carinderias</span>
+      <span class="pill reg">WhatsApp click-to-chat (wa.me) · no Business API</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="shop" aria-pressed="true">Storefront</button>
+    <button type="button" data-tab="catalog" aria-pressed="false">Catalog</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Shop settings</button>
+    <button type="button" data-tab="share" aria-pressed="false">Share &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── storefront (the customer's view) ───────── -->
+  <section class="card panel" id="panel-shop">
+    <div id="sf-head"></div>
+
+    <div class="setup-note" id="sf-setup" hidden>
+      <p><strong>This storefront is not ready yet.</strong> Set the shop name and a WhatsApp number under <strong>Shop settings</strong>, then add a few things under <strong>Catalog</strong>. What the customer sees appears here.</p>
+    </div>
+
+    <fieldset class="fulfilment" id="sf-fulfilment">
+      <legend>How would you like it?</legend>
+      <div id="sf-fulfilment-options"></div>
+    </fieldset>
+
+    <h3 class="sub">What's for sale</h3>
+    <p class="empty" id="sf-products-empty" hidden>Nothing is listed yet. The shop adds items under the Catalog tab.</p>
+    <div id="sf-products"></div>
+
+    <h3 class="sub">Your order</h3>
+    <p class="hint">The prices here are read from the shop's current list each time, so what you see is what the shop will receive. Nothing is sent until you tap the button and press send inside WhatsApp yourself.</p>
+    <div id="sf-summary"></div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="c-name">Your name</label>
+        <div class="inp"><input type="text" id="c-name" autocomplete="name" placeholder="Asha"></div>
+      </div>
+      <div class="field">
+        <label for="c-phone">Your phone <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="c-phone" autocomplete="tel" inputmode="tel"></div>
+      </div>
+    </div>
+    <div class="field" id="c-address-field">
+      <label for="c-address">Delivery address</label>
+      <div class="inp"><input type="text" id="c-address" autocomplete="street-address" placeholder="House, street, landmark"></div>
+    </div>
+    <div class="field">
+      <label for="c-note">Note for the shop <span class="hint">optional</span></label>
+      <div class="inp"><input type="text" id="c-note" placeholder="Ripe bananas please"></div>
+    </div>
+
+    <div id="sf-send"></div>
+    <p class="note" id="sf-send-note"></p>
+  </section>
+
+  <!-- ───────── catalog (owner) ───────── -->
+  <section class="card panel" id="panel-catalog" hidden>
+    <h2>What the shop sells</h2>
+    <p class="hint">Add each thing you sell with its price and the unit you sell it by — "each", "per kg", "per 500g pack". Switch an item off when it runs out: it stays here with its price remembered, but drops off the storefront and cannot be ordered.</p>
+
+    <div id="cat-warn"></div>
+
+    <form id="prod-form" autocomplete="off">
+      <input type="hidden" id="p-id">
+      <div class="row2">
+        <div class="field">
+          <label for="p-name">Name</label>
+          <div class="inp"><input type="text" id="p-name" required placeholder="Basmati rice"></div>
+        </div>
+        <div class="field">
+          <label for="p-unit">Sold by <span class="hint">the unit, shown to customers</span></label>
+          <div class="inp"><input type="text" id="p-unit" placeholder="per kg" list="unit-list"></div>
+          <datalist id="unit-list">
+            <option value="each"></option>
+            <option value="per kg"></option>
+            <option value="per 500g pack"></option>
+            <option value="per litre"></option>
+            <option value="per dozen"></option>
+            <option value="per tray"></option>
+            <option value="per piece"></option>
+          </datalist>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p-price">Price <span class="hint" id="p-price-unit"></span></label>
+          <div class="inp"><input type="text" id="p-price" inputmode="decimal" required placeholder="120"></div>
+        </div>
+        <div class="field">
+          <label for="p-category">Category <span class="hint">optional, groups the storefront</span></label>
+          <div class="inp"><input type="text" id="p-category" placeholder="Grains" list="cat-options"></div>
+          <datalist id="cat-options"></datalist>
+        </div>
+      </div>
+      <div class="field">
+        <label for="p-note">Note <span class="hint">optional, shown to customers</span></label>
+        <div class="inp"><input type="text" id="p-note" placeholder="New crop"></div>
+      </div>
+      <label class="toggle" for="p-available"><input type="checkbox" id="p-available" checked> On the storefront (in stock)</label>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save item</button>
+        <button class="btn ghost" type="reset" id="prod-clear">Clear</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Your items</h3>
+    <p class="empty" id="cat-empty" hidden>No items yet. Add your first one above.</p>
+    <div id="cat-list"></div>
+  </section>
+
+  <!-- ───────── settings (owner) ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Shop settings</h2>
+    <form id="shop-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="s-name">Shop name</label>
+          <div class="inp"><input type="text" id="s-name" placeholder="Kumar Stores"></div>
+        </div>
+        <div class="field">
+          <label for="s-currency">Currency</label>
+          <select id="s-currency"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="s-whatsapp">WhatsApp number <span class="hint">where orders arrive; your own device</span></label>
+        <div class="inp"><input type="text" id="s-whatsapp" inputmode="tel" placeholder="98765 43210"></div>
+        <p class="note" id="s-whatsapp-note"></p>
+      </div>
+      <div class="field">
+        <label for="s-note">A line for customers <span class="hint">optional, shown at the top of the storefront</span></label>
+        <div class="inp"><input type="text" id="s-note" placeholder="Open 7am–9pm. Order by 6pm for same-day delivery."></div>
+      </div>
+
+      <h3 class="sub">Fulfilment</h3>
+      <label class="toggle" for="s-pickup"><input type="checkbox" id="s-pickup"> Offer pickup</label>
+      <div class="field indent">
+        <label for="s-pickup-note">Pickup note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="s-pickup-note" placeholder="Collect from the counter"></div>
+      </div>
+      <label class="toggle" for="s-delivery"><input type="checkbox" id="s-delivery"> Offer home delivery</label>
+      <div class="row2 indent">
+        <div class="field">
+          <label for="s-fee">Delivery fee <span class="hint">0 if free</span></label>
+          <div class="inp"><input type="text" id="s-fee" inputmode="decimal" placeholder="30"></div>
+        </div>
+        <div class="field">
+          <label for="s-min">Smallest order <span class="hint">0 for no minimum</span></label>
+          <div class="inp"><input type="text" id="s-min" inputmode="decimal" placeholder="0"></div>
+        </div>
+      </div>
+      <div class="field indent">
+        <label for="s-delivery-note">Delivery note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="s-delivery-note" placeholder="Within 2 km only"></div>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save settings</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── share & data (owner) ───────── -->
+  <section class="card panel" id="panel-share" hidden>
+    <h2>Sharing the storefront</h2>
+    <p class="hint">This tool runs on your own machine, so the address below works only on this machine by default. To let customers open it, you host it somewhere they can reach — on a computer that stays on, or any web host — and share that address. This tool does not publish it for you, and it cannot sync between two machines on its own.</p>
+    <pre tabindex="0" id="share-address">http://127.0.0.1:8080/</pre>
+    <div class="warnbox">
+      <p><strong>Before you share it publicly:</strong> anyone who can open this page can also open the Catalog and Settings tabs and change your shop. Put it behind a host that only serves the page to visitors, or keep the address to people you trust.</p>
+    </div>
+
+    <h3 class="sub">Back up your catalog</h3>
+    <p class="hint">Everything is in one JSON file, shown below. Copy that file to back it up. You can also download the catalog as a spreadsheet.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="export-link" href="api/catalog.csv" download="catalog.csv">Download the catalog (CSV)</a>
+    </div>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">What this tool does and does not do</h3>
+    <p class="hint">It prepares an order as a WhatsApp message and gives the customer a link to send it themselves. It does <strong>not</strong> send messages on its own, receive or store orders, take payment, or work out any tax — a price here is the final price you set, the one on your shelf. It makes no connection to any WhatsApp Business API or any other server; the only outside address it ever makes is the <code>wa.me</code> link the customer taps in their own browser.</p>
+    <p class="hint">If you deliver food, food-safety and licensing rules (FSSAI in India, FDA/LGU sanitary rules in the Philippines) are yours to meet; this tool takes orders, it does not make you compliant.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your catalog stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
